@@ -38,6 +38,7 @@ import platform
 import sys
 import warnings
 from pathlib import Path
+from typing import NoReturn
 
 import joblib
 import numpy as np
@@ -61,14 +62,15 @@ PRIMARY_METRIC = {"binary": "auprc", "multiclass": "f1_macro", "regression": "rm
 LGBM_PATIENCE = 50
 
 
-def die(msg: str):
+def die(msg: str) -> NoReturn:
     print(f"error: {msg}", file=sys.stderr)
     sys.exit(2)
 
 
 def import_lightgbm():
     try:
-        import lightgbm
+        from importlib import import_module
+        lightgbm = import_module("lightgbm")
     except ImportError:
         die("lightgbm is not installed. Re-run with: uv run --with lightgbm train_tabular.py ...")
     return lightgbm
@@ -375,7 +377,7 @@ def run_cv(args, df, y, numeric, categorical, manifest, task, meta, best_iterati
         pred = predict_frame(pipe, X.iloc[te], np.arange(len(te)), y[te], meta)
         m = score_metrics(task, y[te], pred, pipe.classes_ if task != "regression" else None, meta.get("pos_label"))
         rows.append({"fold": i, "n_fit": len(tr), "n_score": len(te), primary: m.get(primary)})
-    vals = [r[primary] for r in rows if r[primary] is not None]
+    vals = [value for r in rows if (value := r[primary]) is not None]
     return {
         "fold_type": fold_type, "k": len(folds), "on": "train+val", "metric": primary, "folds": rows,
         "mean": float(np.mean(vals)) if vals else None,
@@ -446,7 +448,7 @@ def cmd_train(args) -> None:
         pipe = fit_pipeline(args, pipe, X[is_tr], y_all[is_tr], X[is_va], y_all[is_va])
     notes += sorted({f"{w.category.__name__}: {str(w.message)[:160]}" for w in caught})[:5]
     # Stash what serving needs on the pipeline itself so model.joblib is self-describing.
-    pipe.agentic_ml_ = meta
+    setattr(pipe, "agentic_ml_", meta)
 
     est = pipe.named_steps["model"]
     if args.model == "lightgbm":

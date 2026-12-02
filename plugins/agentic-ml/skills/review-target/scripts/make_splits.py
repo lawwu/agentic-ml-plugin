@@ -46,6 +46,7 @@ import sys
 import warnings as pywarnings
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import NoReturn
 
 import numpy as np
 import pandas as pd
@@ -59,7 +60,7 @@ ID_NAME_RE = re.compile(r"(^id$|_id$|^id_|uuid)", re.IGNORECASE)
 MIN_POS, MIN_ROWS = 30, 100
 
 
-def die(msg: str, code: int = 2) -> None:
+def die(msg: str, code: int = 2) -> NoReturn:
     print(f"error: {msg}", file=sys.stderr)
     sys.exit(code)
 
@@ -185,14 +186,14 @@ def split_group(gkeys, strat, is_pos, rng, fv, ft, assign) -> dict:
     if is_pos is not None:  # binary: a group is positive if any of its rows is
         glab = pd.Series(is_pos).groupby(gkeys).max().astype(int).astype(str).reindex(sizes.index)
     elif strat is not None:  # multiclass: modal label, ties broken by label name
-        m = df.groupby(["g", "s"]).size().reset_index(name="k").sort_values(["g", "k", "s"], ascending=[True, False, True])
+        m = df.groupby(["g", "s"], as_index=False).agg(k=("g", "size")).sort_values(["g", "k", "s"], ascending=[True, False, True])
         glab = m.drop_duplicates("g").set_index("g")["s"].reindex(sizes.index)
     stratified = False
     if glab is not None:
         counts = glab.value_counts()
         min_frac = min(f for f in (fv, ft) if f > 0)
         stratified = len(counts) >= 2 and bool((counts * min_frac >= 1).all())
-    if not stratified:
+    if glab is None or not stratified:
         glab = pd.Series("all", index=sizes.index)
     gsplit = {}
     for lab in sorted(glab.unique()):
@@ -258,7 +259,7 @@ def parse_gap(gap: str, numeric: bool):
     m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)\s*", gap)
     if not m or m.group(2).lower() not in GAP_UNITS:
         die(f"--gap {gap!r} is not a duration such as 7d, 12h, 30min or 2w")
-    return pd.Timedelta(**{GAP_UNITS[m.group(2).lower()]: float(m.group(1))})
+    return pd.Timedelta(f"{m.group(1)} {GAP_UNITS[m.group(2).lower()]}")
 
 
 def fmt_time(v):
@@ -377,11 +378,12 @@ def main(argv=None) -> int:
         if task == "classification":
             vc = pd.Series(labels[m]).value_counts().sort_index()
             d = {"counts": {str(k): int(v) for k, v in vc.items()}}
-            if pos is not None:
+            if is_pos is not None:
                 nn = int((labels[m] != MISSING).sum())
                 d["positive_rate"] = round(float(is_pos[m].sum()) / nn, 6) if nn else None
             dist[s] = d
         else:
+            assert ynum is not None
             v = ynum[m]
             dist[s] = {"mean": None if v.isna().all() else float(v.mean()),
                        "std": None if v.notna().sum() < 2 else float(v.std())}
@@ -403,7 +405,7 @@ def main(argv=None) -> int:
             warns.append(f"{s} split has {counts[s]} rows (< {MIN_ROWS}); metrics will be noisy")
         if task == "classification":
             m = assign == s
-            if pos is not None:
+            if is_pos is not None:
                 npos = int(is_pos[m].sum())
                 if npos < MIN_POS:
                     warns.append(f"{s} split has {npos} positives (< {MIN_POS}); intervals will be too wide to decide on")
@@ -468,9 +470,12 @@ def main(argv=None) -> int:
         "warnings": warns,
         **extra,
     }
+    time_ranges = None
     if t is not None:
-        manifest["time_ranges"] = {s: [fmt_time(t[assign == s].min()), fmt_time(t[assign == s].max())]
+        time_ranges = {s: [fmt_time(t[assign == s].min()), fmt_time(t[assign == s].max())]
                                    if counts[s] else None for s in SPLITS}
+
+    manifest["time_ranges"] = time_ranges
 
     out.mkdir(parents=True, exist_ok=True)
     asg_path.write_text(asg_csv)
@@ -478,10 +483,10 @@ def main(argv=None) -> int:
 
     print(f"{args.strategy} split ({task}, seed {args.seed}) of {n} rows -> {out}/")
     print("  " + " | ".join(f"{s} {counts[s]}" for s in (*SPLITS, "excluded")))
-    if pos is not None:
+    if is_pos is not None:
         print(f"  positives ({pos}): " + " | ".join(f"{s} {int(is_pos[assign == s].sum())}" for s in SPLITS))
-    if manifest["time_ranges"]:
-        print("  time: " + " | ".join(f"{s} {r[0]}..{r[1]}" for s, r in manifest["time_ranges"].items() if r))
+    if time_ranges:
+        print("  time: " + " | ".join(f"{s} {r[0]}..{r[1]}" for s, r in time_ranges.items() if r))
     if overlap:
         print(f"  {ocol} overlap: train/val {overlap['train_val']}, train/test {overlap['train_test']}, "
               f"val/test {overlap['val_test']}")

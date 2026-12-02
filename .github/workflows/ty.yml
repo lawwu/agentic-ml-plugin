@@ -1,8 +1,5 @@
 # Type-checks the Python scripts with ty on every pull request.
 #
-# ty-baseline.json records the diagnostics that already existed when ty was
-# adopted, so only new ones fail the job. After fixing old ones, shrink the
-# baseline with `uvx ty@1.0.0 check --update-baseline` and commit it.
 # Scripts with inline metadata (PEP 723) are checked against their own
 # dependencies, which ty resolves with uv (project-manager.script in ty.toml).
 name: ty

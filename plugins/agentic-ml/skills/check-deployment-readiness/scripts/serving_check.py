@@ -37,6 +37,7 @@ import platform
 import sys
 import warnings
 from pathlib import Path
+from typing import NoReturn
 from time import perf_counter
 
 import joblib
@@ -48,7 +49,7 @@ ROW_INDEX = "__row_index__"
 FAMILY = {"numeric": "numeric", "bool": "bool", "datetime": "datetime", "categorical": "string", "text": "string"}
 
 
-def die(msg: str):
+def die(msg: str) -> NoReturn:
     print(f"error: {msg}", file=sys.stderr)
     sys.exit(2)
 
@@ -290,6 +291,7 @@ def main(args) -> None:
 
     fn = model.predict if task == "regression" else model.predict_proba
     latency = throughput = None
+    parity: dict
     if missing_feats:
         parity = {"error": f"serving input lacks model features {missing_feats}", "parity_pass": False}
     elif rows.empty:

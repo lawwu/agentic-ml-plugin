@@ -1,0 +1,303 @@
+{
+  "version": 0,
+  "files": {
+    "plugins/agentic-ml/skills/benchmark-e2e/scripts/generate_benchmark_report.py": [
+      {
+        "rule": "no-matching-overload",
+        "startColumn": 21,
+        "endColumn": 5,
+        "lineCount": 5
+      }
+    ],
+    "plugins/agentic-ml/skills/build-review-page/scripts/check_page.py": [
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 37,
+        "endColumn": 42,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 16,
+        "endColumn": 24,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 23,
+        "endColumn": 31,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 17,
+        "endColumn": 28,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 15,
+        "endColumn": 30,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 32,
+        "endColumn": 48,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 21,
+        "endColumn": 46,
+        "lineCount": 1
+      }
+    ],
+    "plugins/agentic-ml/skills/check-dataset-quality/scripts/data_contract.py": [
+      {
+        "rule": "invalid-implicit-return",
+        "startColumn": 28,
+        "endColumn": 32,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-implicit-return",
+        "startColumn": 40,
+        "endColumn": 52,
+        "lineCount": 1
+      }
+    ],
+    "plugins/agentic-ml/skills/check-deployment-readiness/scripts/serving_check.py": [
+      {
+        "rule": "invalid-implicit-return",
+        "startColumn": 40,
+        "endColumn": 52,
+        "lineCount": 1
+      },
+      {
+        "rule": "no-matching-overload",
+        "startColumn": 4,
+        "endColumn": 111,
+        "lineCount": 1
+      }
+    ],
+    "plugins/agentic-ml/skills/check-eval/scripts/eval_report.py": [
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 42,
+        "endColumn": 49,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-iterable",
+        "startColumn": 54,
+        "endColumn": 61,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-iterable",
+        "startColumn": 97,
+        "endColumn": 104,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 31,
+        "endColumn": 39,
+        "lineCount": 1
+      },
+      {
+        "rule": "unsupported-operator",
+        "startColumn": 36,
+        "endColumn": 43,
+        "lineCount": 1
+      },
+      {
+        "rule": "no-matching-overload",
+        "startColumn": 8,
+        "endColumn": 63,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 67,
+        "endColumn": 79,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 37,
+        "endColumn": 44,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 29,
+        "endColumn": 33,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 12,
+        "endColumn": 18,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 19,
+        "endColumn": 30,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 16,
+        "endColumn": 26,
+        "lineCount": 1
+      },
+      {
+        "rule": "unsupported-operator",
+        "startColumn": 11,
+        "endColumn": 26,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-subscriptable",
+        "startColumn": 46,
+        "endColumn": 55,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 105,
+        "endColumn": 113,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-subscriptable",
+        "startColumn": 30,
+        "endColumn": 47,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-subscriptable",
+        "startColumn": 55,
+        "endColumn": 69,
+        "lineCount": 1
+      }
+    ],
+    "plugins/agentic-ml/skills/explain-model/scripts/feature_importance.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 17,
+        "endColumn": 29,
+        "lineCount": 1
+      }
+    ],
+    "plugins/agentic-ml/skills/review-target/scripts/make_splits.py": [
+      {
+        "rule": "invalid-implicit-return",
+        "startColumn": 24,
+        "endColumn": 36,
+        "lineCount": 1
+      },
+      {
+        "rule": "no-matching-overload",
+        "startColumn": 12,
+        "endColumn": 63,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 22,
+        "endColumn": 33,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 33,
+        "endColumn": 43,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 24,
+        "endColumn": 76,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 37,
+        "endColumn": 44,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 64,
+        "endColumn": 71,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-subscriptable",
+        "startColumn": 49,
+        "endColumn": 58,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-subscriptable",
+        "startColumn": 16,
+        "endColumn": 23,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-subscriptable",
+        "startColumn": 27,
+        "endColumn": 36,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-subscriptable",
+        "startColumn": 63,
+        "endColumn": 82,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-subscriptable",
+        "startColumn": 45,
+        "endColumn": 49,
+        "lineCount": 1
+      },
+      {
+        "rule": "not-subscriptable",
+        "startColumn": 53,
+        "endColumn": 57,
+        "lineCount": 1
+      }
+    ],
+    "plugins/agentic-ml/skills/train-model/scripts/train_tabular.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 15,
+        "endColumn": 23,
+        "lineCount": 1
+      },
+      {
+        "rule": "no-matching-overload",
+        "startColumn": 22,
+        "endColumn": 35,
+        "lineCount": 1
+      },
+      {
+        "rule": "no-matching-overload",
+        "startColumn": 21,
+        "endColumn": 41,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-attribute",
+        "startColumn": 4,
+        "endColumn": 20,
+        "lineCount": 1
+      }
+    ]
+  }
+}

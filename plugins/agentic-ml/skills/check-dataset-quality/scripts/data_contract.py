@@ -31,6 +31,7 @@ import json
 import math
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 import numpy as np
 import pandas as pd
@@ -42,7 +43,7 @@ FAMILY = {"numeric": "numeric", "bool": "bool", "datetime": "datetime", "categor
 SEVERITIES = ["blocker", "high", "medium", "low"]
 
 
-def die(msg: str):
+def die(msg: str) -> NoReturn:
     print(f"error: {msg}", file=sys.stderr)
     sys.exit(2)
 

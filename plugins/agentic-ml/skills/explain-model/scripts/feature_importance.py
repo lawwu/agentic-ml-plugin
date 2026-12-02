@@ -108,9 +108,9 @@ def load_model(model_path: str):
     if path.is_dir():
         # HuggingFace checkpoint directory
         try:
-            from transformers import AutoModelForSequenceClassification, AutoTokenizer
-            tokenizer = AutoTokenizer.from_pretrained(str(path))
-            model = AutoModelForSequenceClassification.from_pretrained(str(path))
+            transformers = importlib.import_module("transformers")
+            tokenizer = transformers.AutoTokenizer.from_pretrained(str(path))
+            model = transformers.AutoModelForSequenceClassification.from_pretrained(str(path))
             return (model, tokenizer)
         except Exception as e:
             raise ValueError(f"Could not load HF model from {path}: {e}")

@@ -254,7 +254,7 @@ def render_results_rows(results: list) -> str:
     rows_in = [_dict(r) for r in results]
     sorted_results = sorted(
         rows_in,
-        key=lambda r: _num(r.get("total_score")) if _num(r.get("total_score")) is not None else -math.inf,
+        key=lambda r: score if (score := _num(r.get("total_score"))) is not None else -math.inf,
         reverse=True,
     )
     rows = []

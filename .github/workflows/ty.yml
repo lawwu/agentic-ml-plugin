@@ -1,0 +1,26 @@
+# Type-checks the Python scripts with ty on every pull request.
+#
+# Scripts with inline metadata (PEP 723) are checked against their own
+# dependencies, which ty resolves with uv (project-manager.script in ty.toml).
+name: ty
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ty:
+    name: ty
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: false
+      - run: uvx ty@1.0.0 check

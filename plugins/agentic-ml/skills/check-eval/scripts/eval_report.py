@@ -51,6 +51,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 import numpy as np
 import pandas as pd
@@ -63,7 +64,7 @@ EPS = 1e-15
 MIN_SLICE_N, MIN_POS = 30, 30
 
 
-def die(msg: str, code: int = 2) -> None:
+def die(msg: str, code: int = 2) -> NoReturn:
     print(f"error: {msg}", file=sys.stderr)
     sys.exit(code)
 
@@ -259,6 +260,7 @@ def prepare(df: pd.DataFrame, task: str, args, classes: list[str] | None, suffix
             d["yp"] = np.where(np.isnan(d["s"]), np.nan, (d["s"] >= thr).astype(float))
             src = f"y_score >= {thr}"
     elif task == "multiclass":
+        assert classes is not None
         idx = {c: i for i, c in enumerate(classes)}
         def code(s):
             return np.array([idx.get(canon(v), np.nan) for v in s], dtype=float)
@@ -299,7 +301,7 @@ def bootstrap(D: dict, fns: dict, n_boot: int, rng, task: str):
     for b in range(n_boot):
         idx = rng.integers(0, n, n)
         sub = {k: (v[idx] if v is not None else None) for k, v in D.items()}
-        if is_degenerate(task, sub["y"]):
+        if is_degenerate(task, D["y"][idx]):
             deg += 1
             continue
         for k, fn in fns.items():
@@ -335,7 +337,7 @@ def calibration(y, s) -> dict:
         k = int(m.sum())
         mp = float(s[m].mean()) if k else None
         fp = float(y[m].mean()) if k else None
-        if k:
+        if mp is not None and fp is not None:
             ece += k / len(y) * abs(mp - fp)
         bins.append({"bin_low": round(i / 10, 2), "bin_high": round((i + 1) / 10, 2), "n": k,
                      "mean_pred": mp, "frac_pos": fp})
@@ -430,7 +432,7 @@ def main(argv=None) -> int:
     classes = None
     if task == "multiclass":
         sc = [c[len("score_"):] for c in M.columns if c.startswith("score_")]
-        vals = {canon(v) for c in ("y_true", "y_pred") if c in M for v in M[c]} - {None}
+        vals = {label for c in ("y_true", "y_pred") if c in M for v in M[c] if (label := canon(v)) is not None}
         if sc:
             classes = sc
             unknown = vals - set(sc)
@@ -480,12 +482,14 @@ def main(argv=None) -> int:
         warns.append(f"dropped {int((~ok).sum())} rows with missing y_true or predictions")
     D = {k: (v[ok] if v is not None else None) for k, v in D.items()}
     keys = J["row_key"].to_numpy()[ok]
-    n = len(D["y"])
+    y = D["y"]
+    assert y is not None
+    n = len(y)
     if n == 0:
         die("no rows left after dropping missing values")
     for k in ("y", "yp", "byp"):
-        if task == "multiclass" and D.get(k) is not None:
-            D[k] = D[k].astype(int)
+        if task == "multiclass" and (values := D.get(k)) is not None:
+            D[k] = values.astype(int)
     if task == "binary" and D["s"] is not None and ((D["s"] < 0) | (D["s"] > 1)).any():
         warns.append("y_score has values outside [0, 1]; brier, log_loss and calibration assume probabilities")
 
@@ -542,11 +546,11 @@ def main(argv=None) -> int:
                  "significant": None if d_ci is None else (d_ci[0] > 0 if higher else d_ci[1] < 0),
                  "prob_not_better": float(np.mean(valid <= 0 if higher else valid >= 0)) if len(valid) else None}
 
-    n_pos = int(D["y"].sum()) if task == "binary" else None
+    n_pos = int(y.sum()) if task == "binary" else None
     calib = thr_table = None
     thr_used = None
     if task == "binary":
-        if n_pos < MIN_POS:
+        if n_pos is not None and n_pos < MIN_POS:
             warns.append(f"only {n_pos} positives (< {MIN_POS}); the interval is too wide to support a decision")
         if D["s"] is not None:
             calib = calibration(D["y"], D["s"])
@@ -593,9 +597,9 @@ def main(argv=None) -> int:
                 entry = {"column": c, "value": val, "n": int(k)}
                 m = lab == val
                 if task == "binary":
-                    entry["n_positive"] = int(D["y"][m].sum())
+                    entry["n_positive"] = int(y[m].sum())
                 sub = {kk: (vv[m] if vv is not None else None) for kk, vv in D.items()}
-                why = f"n < {MIN_SLICE_N}" if k < MIN_SLICE_N else "single class" if is_degenerate(task, sub["y"]) else None
+                why = f"n < {MIN_SLICE_N}" if k < MIN_SLICE_N else "single class" if is_degenerate(task, y[m]) else None
                 if why:
                     n_skipped += 1
                     if n_skipped <= 20:
@@ -648,7 +652,7 @@ def main(argv=None) -> int:
 
     pos_txt = f", {n_pos} positives" if n_pos is not None else ""
     print(f"{args.metric} = {f(point)} {fci(ci)}  ({args.ci:.0%} CI, {task}, n={n}{pos_txt}, {args.n_boot} resamples)")
-    if delta:
+    if delta and baseline:
         verdict = "significant" if delta["significant"] else "not significant"
         print(f"  baseline {f(baseline['point'])} {fci(baseline['ci'])}; delta {f(delta['point'])} {fci(delta['ci'])} "
               f"-> {'better' if delta['model_better'] else 'not better'}, {verdict}, "

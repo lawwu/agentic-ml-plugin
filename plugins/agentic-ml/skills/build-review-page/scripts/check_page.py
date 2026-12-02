@@ -86,9 +86,9 @@ class Page(HTMLParser):
 
     def handle_endtag(self, tag):
         n = self.cur
-        while n is not self.root and n.tag != tag:
+        while n.parent is not None and n.tag != tag:
             n = n.parent
-        if n is not self.root:
+        if n.parent is not None:
             self.cur = n.parent
 
     def handle_data(self, data):
@@ -191,7 +191,7 @@ def check(page_path: Path, root: Path, max_words: int, strict: bool) -> dict:
 
     # ---- every bound value agrees with its artifact -----------------------------------------------
     docs: dict[str, object] = {}
-    used: set[str] = set()
+    used: dict[str, Path] = {}
     checked = existence_only = 0
     refs = [n for n in page.nodes if "data-ref" in n.attrs]
     for n in refs:
@@ -212,7 +212,7 @@ def check(page_path: Path, root: Path, max_words: int, strict: bool) -> dict:
                 errors.append(f"{file}: not JSON ({e.msg})")
         if docs[file] is MISSING:
             continue
-        used.add(file)
+        used[file] = path
         value = resolve(docs[file], pointer)
         if value is MISSING:
             errors.append(f"{ref}: no such field")
@@ -255,7 +255,7 @@ def check(page_path: Path, root: Path, max_words: int, strict: bool) -> dict:
         except json.JSONDecodeError:
             errors.append(f"the {SOURCES_ID} block is not JSON (run --stamp)")
     for file in sorted(used):
-        now = sha256(artifact_path(root, file))
+        now = sha256(used[file])
         if file not in stamped:
             errors.append(f"{file}: referenced but not stamped (run --stamp)")
         elif stamped[file] != now:

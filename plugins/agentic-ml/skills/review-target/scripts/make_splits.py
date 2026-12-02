@@ -259,7 +259,17 @@ def parse_gap(gap: str, numeric: bool):
     m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)\s*", gap)
     if not m or m.group(2).lower() not in GAP_UNITS:
         die(f"--gap {gap!r} is not a duration such as 7d, 12h, 30min or 2w")
-    return pd.Timedelta(f"{m.group(1)} {GAP_UNITS[m.group(2).lower()]}")
+    amount = float(m.group(1))
+    unit = GAP_UNITS[m.group(2).lower()]
+    if unit == "weeks":
+        return pd.Timedelta(weeks=amount)
+    if unit == "days":
+        return pd.Timedelta(days=amount)
+    if unit == "hours":
+        return pd.Timedelta(hours=amount)
+    if unit == "minutes":
+        return pd.Timedelta(minutes=amount)
+    return pd.Timedelta(seconds=amount)
 
 
 def fmt_time(v):

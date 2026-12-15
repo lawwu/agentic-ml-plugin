@@ -17,7 +17,7 @@ jobs:
     name: ty
     runs-on: ubuntu-latest
     steps:
-      - uses: lawwu/actions/checkout-uv@v1.1.0
+      - uses: lawwu/actions/checkout-uv@checkout-uv/v1.0.0
         with:
           enable-cache: 'false'
       - run: uvx ty@1.0.0 check

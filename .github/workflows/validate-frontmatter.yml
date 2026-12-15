@@ -12,4 +12,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: lawwu/actions/validate-frontmatter@v1.1.0
+      - uses: lawwu/actions/validate-frontmatter@validate-frontmatter/v1.0.0

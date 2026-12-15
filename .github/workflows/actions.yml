@@ -22,10 +22,10 @@ jobs:
     name: Actions lock
     runs-on: ubuntu-latest
     steps:
-      - uses: lawwu/actions/verify-actions-lock@v1.0.0
+      - uses: lawwu/actions/verify-actions-lock@v1.1.0
 
   zizmor:
     name: zizmor
     runs-on: ubuntu-latest
     steps:
-      - uses: lawwu/actions/zizmor@v1.0.0
+      - uses: lawwu/actions/zizmor@v1.1.0

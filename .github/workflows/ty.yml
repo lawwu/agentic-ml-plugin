@@ -17,7 +17,10 @@ jobs:
     name: ty
     runs-on: ubuntu-latest
     steps:
-      - uses: lawwu/actions/checkout-uv@checkout-uv/v1.0.0
+      - uses: actions/checkout@v7.0.1
         with:
-          enable-cache: 'false'
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
       - run: uvx ty@1.0.0 check

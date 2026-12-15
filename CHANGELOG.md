@@ -15,7 +15,7 @@ The format follows the categories used in the automated release workflow (`.gith
 
 ### 🔧 Maintenance
 
-- ci: use `lawwu/actions` for frontmatter validation, uv setup, lockfile verification, zizmor and Dependabot merges. The required check names stay the same.
+- ci: use `lawwu/actions` for frontmatter validation, lockfile verification, zizmor and Dependabot merges. The required check names stay the same.
 - ci: check the Python skill scripts with ty and resolve their existing diagnostics.
 
 - ci: lock GitHub Actions to exact commits with `gh actions-lock` (`.github/workflows/actions.lock`); add an `actions` workflow that verifies the lockfile and runs zizmor on every pull request; add Dependabot for actions with a 7-day cooldown; fix zizmor findings (template injection in `release.yml`, credentials left on disk by checkout, default token permissions)

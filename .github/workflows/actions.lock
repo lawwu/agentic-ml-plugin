@@ -10,7 +10,8 @@ workflows:
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/ty.yml':
-        - 'lawwu/actions@checkout-uv/v1.0.0'
+        - 'actions/checkout@v7.0.1'
+        - 'astral-sh/setup-uv@v10.4.2'
     '.github/workflows/validate-frontmatter.yml':
         - 'lawwu/actions@validate-frontmatter/v1.0.0'
 dependencies:
@@ -24,7 +25,7 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951':
+    'astral-sh/setup-uv@v10.4.2':
         ref: 'v10.4.2'
         commit: 'sha1-36300bab3f61b84e19f32b6bd26b7897f3c7e951'
         owner_id: 115962839
@@ -34,14 +35,6 @@ dependencies:
         commit: 'sha1-33d7b85da1a04171e211befe2c739303b9a4c066'
         owner_id: 9919
         repo_id: 259445878
-    'lawwu/actions@checkout-uv/v1.0.0':
-        ref: 'checkout-uv/v1.0.0'
-        commit: 'sha1-7bd95330eaf9a561145352ab697ce42be9d7d9c2'
-        owner_id: 9869041
-        repo_id: 1497499642
-        uses:
-            - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-            - 'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951'
     'lawwu/actions@validate-frontmatter/v1.0.0':
         ref: 'validate-frontmatter/v1.0.0'
         commit: 'sha1-ae1b2ae42e14c3a480fd3600468627e2981f9b28'

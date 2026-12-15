@@ -21,25 +21,11 @@ jobs:
   lockfile:
     name: Actions lock
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - run: gh extension install github/gh-actions-lock --pin v0.4.1
-      - run: gh actions-lock --verify
+      - uses: lawwu/actions/verify-actions-lock@v1.0.0
 
   zizmor:
     name: zizmor
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: zizmorcore/zizmor-action@v0.9.2
-        with:
-          version: 1.32.0
-          # findings fail the job, as annotations on the pull request
-          advanced-security: false
-          annotations: true
+      - uses: lawwu/actions/zizmor@v1.0.0

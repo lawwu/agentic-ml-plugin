@@ -103,7 +103,9 @@ Record each check as `pass` / `fail` / `skipped` in `preflight`. A failed pre-fl
   ```
 
   It is standard-library only. Run it with the project's interpreter (`python`, `uv run python`, `.venv/bin/python`, or `conda run python`), not `uv run provenance.py`: that would create an isolated environment and report the wrong package versions. If it is unavailable (another agent harness), record the git SHA and dirty flag, the Python and key package versions, lockfile hashes, and the data file's sha256 by hand.
-- If the project already uses MLflow or W&B (imports, `MLFLOW_TRACKING_URI` / `WANDB_PROJECT`, or a note in the settings file), make sure the run logs parameters, metrics, the provenance file, and the model artifact there, and record the run URL in `tracking_url`. Do not install or configure a tracker without asking; otherwise the artifact and `<out-dir>/train-metrics.json` are the record.
+- Log the run in the experiment tracker when one is bound ([systems.md](../../references/systems.md)): parameters, metrics, the provenance file, and the model artifact, with the run's link in `tracking_url`. With no binding, a project that already uses MLflow or W&B (imports, `MLFLOW_TRACKING_URI` / `WANDB_PROJECT`, or a note in the settings file) logs the same things there. Do not install or configure a tracker without asking; otherwise the artifact and `<out-dir>/train-metrics.json` are the record.
+
+- When a data context layer is bound, list the tables and columns the training data reads and offer to record that use for this project, with what each is used for. It is a `needs-approval` write to a shared catalog. Once recorded, anyone who looks up who uses a column finds this model.
 
 ### 5. Launch training
 

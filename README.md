@@ -89,6 +89,16 @@ We use conda, not uv. MLflow tracking server: http://mlflow.internal
 
 Level changes how the agent communicates and how often it stops for you. **It never changes the checks, thresholds, the locked test set, or what needs your approval.** See [levels.md](plugins/agentic-ml/references/levels.md).
 
+## Tell it where your systems are
+
+```bash
+/setup-ml-systems
+```
+
+The skills name four roles and never a product: the **data context layer** (what data exists and what is wrong with it), the **experiment tracker**, the **knowledge base** (standards, lessons and decisions) and the **review surface** (where a person comments and signs off). `setup-ml-systems` looks at your repository, asks which system fills each role, and writes one short file per role under `docs/agents/` that says how each operation is done there.
+
+It ships templates for [Open Data Context Layer](https://github.com/lawwu/open-data-context-layer), MLflow, Weights & Biases, Vertex AI Experiments, a Quartz repository, [HTML Server](https://github.com/lawwu/html-server) and pull requests, plus a local choice for every role that keeps everything in the repository. Any other system is a paragraph in your own words. A role you leave out stays unbound, and skills that only read it carry on without it. See [systems.md](plugins/agentic-ml/references/systems.md).
+
 ## What makes the numbers trustworthy
 
 - **An evidence notebook you can re-run.** Every skill records the command behind each headline number and each serious finding, with its real output, in one [showboat](https://github.com/simonw/showboat) notebook per run (`evidence.md`). `uvx showboat --workdir <out-dir> verify <out-dir>/evidence.md` re-runs it and shows any number that no longer reproduces; the orchestrator does this before promotion. See [evidence-notebook.md](plugins/agentic-ml/references/evidence-notebook.md).
@@ -121,8 +131,10 @@ The full rules are in [evaluation-protocol.md](plugins/agentic-ml/references/eva
 | 9 | [check-deployment-readiness](plugins/agentic-ml/skills/check-deployment-readiness/SKILL.md) | Pre-deployment | Training/serving parity, latency and memory budgets, data contract checks, and monitoring, rollout, and rollback plans |
 | — | [demonstrate-value](plugins/agentic-ml/skills/demonstrate-value/SKILL.md) | Post-eval (informational) | Create a business value presentation whose figures are recorded and re-runnable with showboat |
 | — | [build-review-page](plugins/agentic-ml/skills/build-review-page/SKILL.md) | Review (any gate) | Build one-minute HTML pages for the person approving a gate: one question per page, every number bound to a skill artifact and checked by a script, with the judgments only a human can make |
+| — | [ml-adr](plugins/agentic-ml/skills/ml-adr/SKILL.md) | Record (any stage) | Draft, review or revisit a short decision record for a consequential ML choice (label, cutoff, split, baseline, deployment policy), with its evidence, a test and a reason to revisit; stored in the knowledge base |
 | — | [recommend-new-approaches](plugins/agentic-ml/skills/recommend-new-approaches/SKILL.md) | Post-eval (informational) | Recommend new research approaches, modeling ideas, and loss function modifications sorted by expected impact; optionally prepares an autoresearch experiment loop |
 | — | [orchestrate-e2e](plugins/agentic-ml/skills/orchestrate-e2e/SKILL.md) | Orchestration | Coordinate the full ML lifecycle (gates 0–10) with review pauses by level, a final test evaluation, and an ML Test Score |
+| — | [setup-ml-systems](plugins/agentic-ml/skills/setup-ml-systems/SKILL.md) | Setup (once per repository) | Bind the data context layer, experiment tracker, knowledge base and review surface to the systems this repository uses; you invoke it, the agent never does |
 | — | [benchmark-e2e](plugins/agentic-ml/skills/benchmark-e2e/SKILL.md) | Meta | Compare E2E workflow approaches (no-plugin/plugin/automl) across scenarios (hard-fraud, hard-readmission, xhard-churn) to measure agent reliability, pitfall detection, and cost |
 
 ## Structured Output

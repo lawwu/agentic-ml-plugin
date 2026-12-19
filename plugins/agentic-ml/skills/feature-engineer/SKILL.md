@@ -53,6 +53,7 @@ For file-based data:
 
 For databases (`--db-url` + `--tables`):
 
+- read each table's warnings and joins in the data context layer first, when one is bound ([systems.md](../../references/systems.md))
 - inspect schemas, primary/foreign key candidates, and joinability
 - profile row counts, null rates, cardinality, and label coverage per table
 - validate entity/time coverage before building joins

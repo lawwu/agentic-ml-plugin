@@ -7,6 +7,7 @@ The rules every skill follows so reported numbers can be trusted. They apply at 
 - `review-target` creates the split once with [`make_splits.py`](../skills/review-target/scripts/make_splits.py). The strategy must match how the model will be used:
   - `time` — the model scores the future. Add `--gap` when labels mature after a delay.
   - `group` — the same entity (customer, patient, company) appears in several rows.
+  - `group-time` — both: the model scores the future, and one entity has a row per period (a quarterly account snapshot). Whole entities go to one split, and each split keeps only its own time window.
   - `stratified` — classification with no time or entity structure.
   - `random` — regression with no time or entity structure.
 - The split writes `splits/split_assignments.csv` (`row_key,split`) and `splits/split-manifest.json`, which includes `test_keys_sha256`.
@@ -19,6 +20,7 @@ The rules every skill follows so reported numbers can be trusted. They apply at 
 - Cross-validation must respect the split strategy:
   - `group` → `GroupKFold` on the group column
   - `time` → rolling-origin / `TimeSeriesSplit` (with the same gap)
+  - `group-time` → rolling-origin folds whose validation fold holds only groups absent from its training fold
   - otherwise `StratifiedKFold` (classification) or `KFold`
 - Prefer cross-validation for model selection when data is small (fewer than ~10,000 rows or ~200 positives). Report mean ± std across folds.
 

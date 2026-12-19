@@ -91,7 +91,7 @@ Open each page in a browser when one is available. Check it at phone width (abou
 
 ### 5. Hand it to the reviewer
 
-Give the path to the `decision` page and the questions from its ask block. When the reviewer replies, append one line per comment to `<out-dir>/review/responses.jsonl`:
+Give the path to the `decision` page and the questions from its ask block. When a review surface is bound ([systems.md](../../references/systems.md)), publish the checked pages there and give the reviewer that address with the questions. When the reviewer replies, append one line per comment to `<out-dir>/review/responses.jsonl`:
 
 ```json
 {"page": "baseline", "claim": "B2", "verdict": "accepted | changes-requested | rejected", "comment": "<their words>", "reviewer": "<name>", "at": "<ISO-8601 UTC>", "page_sha256": "<sha256 of the page they read>"}

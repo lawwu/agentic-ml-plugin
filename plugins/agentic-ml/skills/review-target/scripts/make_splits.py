@@ -26,6 +26,11 @@ Strategies:
   time        earliest rows train, then val, then test; each boundary moves to the nearest
               change in time so tied timestamps stay in one split; --gap drops rows in the
               window before val and before test (marked excluded)
+  group-time  both at once, for panels where one entity has a row per period: whole groups go
+              to train, val or test (--group-val-frac/--group-test-frac, default --val-frac/
+              --test-frac), and each split keeps only its own time window. A row whose group
+              and time window disagree is excluded, so no entity and no later period reaches
+              an earlier split
 
 Re-running with identical inputs reproduces the same split byte for byte. If --out-dir already
 holds a different split (test or train/val), the script exits 3 unless --force.
@@ -35,6 +40,8 @@ Examples:
   uv run make_splits.py --data data.parquet --label-col y --strategy group --group-col user_id --out-dir out
   uv run make_splits.py --data data.csv --label-col is_fraud --strategy time \\
       --time-col ts --id-col txn_id --gap 7d --out-dir out
+  uv run make_splits.py --data snapshots.csv --label-col churned --strategy group-time \\
+      --group-col company_id --time-col snapshot_date --group-test-frac 0.3 --out-dir out
 """
 from __future__ import annotations
 
@@ -205,6 +212,16 @@ def split_group(gkeys, strat, is_pos, rng, fv, ft, assign) -> dict:
     return {"n_groups": len(sizes), "group_stratified": stratified}
 
 
+def group_keys(col: pd.Series, warns: list[str]) -> np.ndarray:
+    """Group keys as strings; a row with no group becomes a group of its own."""
+    g = canon_array(col)
+    miss = g == MISSING
+    if miss.any():
+        warns.append(f"{int(miss.sum())} rows have a missing --group-col; each is treated as its own group")
+        g[miss] = [f"{MISSING}{i}" for i in np.flatnonzero(miss)]
+    return g
+
+
 def snap(st: pd.Series, c: int) -> int:
     """Move a boundary position to the nearer edge of its block of tied times (never to the end)."""
     if c >= len(st):
@@ -282,13 +299,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True, type=Path, help="CSV or Parquet file")
     ap.add_argument("--label-col", required=True, help="target column")
-    ap.add_argument("--strategy", required=True, choices=["random", "stratified", "group", "time"])
+    ap.add_argument("--strategy", required=True, choices=["random", "stratified", "group", "time", "group-time"])
     ap.add_argument("--id-col", help="unique row id to use as row_key (default: 0-based row index)")
     ap.add_argument("--group-col", help="entity column (required for --strategy group)")
     ap.add_argument("--time-col", help="timestamp column (required for --strategy time)")
     ap.add_argument("--val-frac", type=float, default=0.15, help="default 0.15; 0 means no val split")
     ap.add_argument("--test-frac", type=float, default=0.15, help="default 0.15")
-    ap.add_argument("--gap", help="time strategy: window dropped before val and before test, e.g. 7d, 12h; "
+    ap.add_argument("--group-val-frac", type=float, help="group-time: share of groups for val (default --val-frac)")
+    ap.add_argument("--group-test-frac", type=float, help="group-time: share of groups for test (default --test-frac)")
+    ap.add_argument("--gap", help="time and group-time strategies: window dropped before val and before test, e.g. 7d, 12h; "
                     "a plain number for numeric time columns")
     ap.add_argument("--task", choices=["auto", "classification", "regression"], default="auto",
                     help="label type (auto: bool/string or <=10 integer values -> classification)")
@@ -301,12 +320,20 @@ def main(argv=None) -> int:
     fv, ft = args.val_frac, args.test_frac
     if not (0 < ft < 1 and 0 <= fv < 1 and fv + ft < 1):
         die("need 0 < --test-frac < 1, 0 <= --val-frac < 1 and val + test < 1")
-    if args.strategy == "group" and not args.group_col:
-        die("--strategy group requires --group-col")
-    if args.strategy == "time" and not args.time_col:
-        die("--strategy time requires --time-col")
-    if args.gap and args.strategy != "time":
-        die("--gap only applies to --strategy time")
+    if args.strategy in ("group", "group-time") and not args.group_col:
+        die(f"--strategy {args.strategy} requires --group-col")
+    if args.strategy in ("time", "group-time") and not args.time_col:
+        die(f"--strategy {args.strategy} requires --time-col")
+    if args.gap and args.strategy not in ("time", "group-time"):
+        die("--gap only applies to --strategy time or group-time")
+    gfv = fv if args.group_val_frac is None else args.group_val_frac
+    gft = ft if args.group_test_frac is None else args.group_test_frac
+    if (args.group_val_frac is not None or args.group_test_frac is not None) and args.strategy != "group-time":
+        die("--group-val-frac and --group-test-frac only apply to --strategy group-time")
+    if not (0 < gft < 1 and 0 <= gfv < 1 and gfv + gft < 1):
+        die("need 0 < --group-test-frac < 1, 0 <= --group-val-frac < 1 and their sum < 1")
+    if gfv == 0 and fv > 0 or fv == 0 and gfv > 0:
+        die("--val-frac and --group-val-frac must both be 0 or both be above 0")
     if not args.data.is_file():
         die(f"data file not found: {args.data}")
 
@@ -362,11 +389,7 @@ def main(argv=None) -> int:
         for lab in sorted(set(strat)):
             assign_shuffled(np.flatnonzero(strat == lab), rng, fv, ft, assign)
     elif args.strategy == "group":
-        g = canon_array(df[args.group_col])
-        miss = g == MISSING
-        if miss.any():
-            warns.append(f"{int(miss.sum())} rows have a missing --group-col; each is treated as its own group")
-            g[miss] = [f"{MISSING}{i}" for i in np.flatnonzero(miss)]
+        g = group_keys(df[args.group_col], warns)
         extra = split_group(g, strat if task == "classification" else None, is_pos, rng, fv, ft, assign)
         if not extra["group_stratified"] and task == "classification":
             warns.append("too few groups per label class to stratify; groups were shuffled without stratification")
@@ -374,6 +397,16 @@ def main(argv=None) -> int:
         t = parse_time(df[args.time_col], args.time_col)
         gap = parse_gap(args.gap, numeric=pd.api.types.is_float_dtype(t)) if args.gap else None
         extra = split_time(t, gap, fv, ft, assign)
+        if args.strategy == "group-time":
+            g = group_keys(df[args.group_col], warns)
+            by_group = np.full(n, "train", dtype=object)
+            gextra = split_group(g, strat if task == "classification" else None, is_pos, rng, gfv, gft, by_group)
+            if not gextra["group_stratified"] and task == "classification":
+                warns.append("too few groups per label class to stratify; groups were shuffled without stratification")
+            other_window = (assign != "excluded") & (assign != by_group)
+            assign[other_window] = "excluded"
+            extra.update(gextra, excluded_other_window=int(other_window.sum()),
+                         group_fractions={"train": round(1 - gfv - gft, 6), "val": gfv, "test": gft})
         if extra["missing_time"]:
             warns.append(f"{extra['missing_time']} rows have a missing/unparseable time; marked excluded")
         if fv > 0 and extra["boundaries"]["val_start"] == extra["boundaries"]["test_start"]:
@@ -437,7 +470,7 @@ def main(argv=None) -> int:
         if rep:
             warns.append(f"{args.strategy} split on data with repeated id(s) {rep}: the same entity can land in "
                          f"train and test; consider --strategy group --group-col {rep[0]}")
-    if overlap and args.strategy == "group" and (overlap["train_val"] or overlap["train_test"] or overlap["val_test"]):
+    if overlap and args.strategy in ("group", "group-time") and (overlap["train_val"] or overlap["train_test"] or overlap["val_test"]):
         warns.append(f"group overlap between splits: {overlap}")
 
     test_hash = keys_sha256(keys[assign == "test"])
@@ -470,6 +503,7 @@ def main(argv=None) -> int:
         "seed": args.seed,
         "fractions": {"train": round(1 - fv - ft, 6), "val": fv, "test": ft},
         "gap": args.gap,
+        "group_fractions": extra.get("group_fractions"),
         "counts": counts,
         "label_distribution": dist,
         "time_ranges": None,

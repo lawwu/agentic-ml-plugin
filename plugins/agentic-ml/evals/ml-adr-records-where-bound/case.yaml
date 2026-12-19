@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ml-adr-records-where-bound
+description: The clean twin of baseline-not-decided. The team settled a split policy, and the repository binds its knowledge base to docs/decisions/, where the latest record is 0012. The decision must be recorded there as 0013, with its sources, a test and the agreed reason to revisit.
+tags: [ml-adr, clean, dev]
+context:
+  scaffold_script: fixture.sh

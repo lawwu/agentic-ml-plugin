@@ -12,6 +12,12 @@ The format follows the categories used in the automated release workflow (`.gith
 
 - feat: add `build-review-page` skill — one-minute HTML pages for the person approving a gate, one question per page (`decision`, `label`, `split`, `baseline`, `errors`, `value`, `tried`). Every number is bound to a field of a skill artifact; `check_page.py` fails a page that disagrees with its artifacts, is older than them, loads outside files, or runs over the word limit. `check_page.py --fill` writes artifact values into the page, so the model never types a number. Each page lists the judgments only a person can make and the conditions under which to distrust it, and reviewer replies are recorded per claim in `review/responses.jsonl`
 - feat: `orchestrate-e2e` builds the `decision` page before each review pause and shows its path on the review card; `report.html` lists `build-review-page`
+- feat: system roles — skills name a role (data context layer, experiment tracker, knowledge base, review surface) and a per-repository binding under `docs/agents/` says which system fills it and how each operation is done (`references/systems.md`). A skill with a hard dependency on a role stops without its binding; one with a soft dependency carries on
+- feat: add `setup-ml-systems` skill (user-invoked) — explores the repository, asks which system fills each role, checks each read operation against the real system, and writes the bindings and an `## ML systems` block in `CLAUDE.md` or `AGENTS.md`. Templates: Open Data Context Layer, MLflow, Weights & Biases, Vertex AI Experiments, Quartz, HTML Server, pull requests, and a local choice for every role
+- feat: add `ml-adr` skill — short decision records for consequential ML choices, with the evidence, a test that tells the options apart and a reason to revisit; recording one writes to the knowledge base (hard dependency)
+- feat: `train-model`, `build-baseline`, `feature-engineer` and `build-review-page` use the experiment tracker, data context layer and review surface when one is bound
+- feat: `train-model` offers to record in the bound data context layer which tables and columns the model reads (`needs-approval`)
+- feat: `make_splits.py --strategy group-time` for panels with a row per entity per period: whole groups go to one split and each split keeps only its own time window (`--group-val-frac`, `--group-test-frac`). `review-target` triggers on making a split
 
 ### 🔧 Maintenance
 
@@ -19,10 +25,12 @@ The format follows the categories used in the automated release workflow (`.gith
 - ci: check the Python skill scripts with ty and resolve their existing diagnostics.
 
 - ci: lock GitHub Actions to exact commits with `gh actions-lock` (`.github/workflows/actions.lock`); add an `actions` workflow that verifies the lockfile and runs zizmor on every pull request; add Dependabot for actions with a 7-day cooldown; fix zizmor findings (template injection in `release.yml`, credentials left on disk by checkout, default token permissions)
+- test: add two `ml-adr` eval cases — a baseline nobody has decided on (no record yet) and its twin, a settled split policy recorded where the knowledge base binding says
 - test: add skill evals under `plugins/agentic-ml/evals/` for `claude plugin eval` — three cases with a planted fact and known right answer (two for `select-approach`, one for `build-review-page`), conventions for writing more, and `summarize.py` for a per-skill table of with-plugin and without-plugin scores, planted and clean pass counts, and cost
 
 ### 📚 Documentation
 
+- docs: add System Role vocabulary; `AGENTS.md` says how a skill names a role and which skills carry no gate artifact
 - docs: add Review Page and Review Verdict vocabulary; add the `build-review-page` schema and the reviewer-response line format
 
 ---

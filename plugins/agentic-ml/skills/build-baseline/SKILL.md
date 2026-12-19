@@ -137,6 +137,8 @@ Show the evaluation command before running it.
 
 The best baseline score is the floor that any ML model must exceed to justify training complexity.
 
+When an experiment tracker is bound ([systems.md](../../references/systems.md)), log each baseline there as its own run with the role `baseline` and the split's hash, the way the binding says. That is what lets a later run find the baseline in the tracker.
+
 ### 5. Report format
 
 ```text

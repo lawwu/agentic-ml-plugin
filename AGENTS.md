@@ -10,6 +10,7 @@ When modifying or adding skills, keep these files in sync:
 
 - `plugins/agentic-ml/references/schemas.md` — JSON output schemas for all skills
 - `plugins/agentic-ml/references/vocabulary.md` — canonical enum values
+- `plugins/agentic-ml/references/systems.md` — system roles and their operations; a new role or operation also needs a line in every template of that role under `skills/setup-ml-systems/templates/`
 - plugin version using semver (`plugins/agentic-ml/.claude-plugin/plugin.json`)
 - `README.md` — Available Skills table and Repository Structure tree
 - `CHANGELOG.md` — add an entry under `[Unreleased]` describing what changed
@@ -82,6 +83,8 @@ Python scripts should be invoked with `uv run <script>` rather than `python` or 
 - Every skill includes a **Record evidence** step that follows [plugins/agentic-ml/references/evidence-notebook.md](plugins/agentic-ml/references/evidence-notebook.md): it appends a section to the run's `evidence.md` with an `exec` block behind each headline number and each `blocker`/`high` finding. Blocks must be deterministic, side-effect free, and fast
 - Use canonical vocabulary from [plugins/agentic-ml/references/vocabulary.md](plugins/agentic-ml/references/vocabulary.md) — `GO / NO-GO / CONDITIONAL` for decisions, `blocker / high / medium / low` for severity
 - Prefer push-down computation (SQL, remote CLI) over pulling data locally when working with large datasets or remote systems
+- Name a role, never a product, when a skill reaches for the team's catalog, experiment tracker, knowledge base or review surface, and ask for an operation by its name in [plugins/agentic-ml/references/systems.md](plugins/agentic-ml/references/systems.md). A skill whose output would land in the wrong place without the binding has a hard dependency: it says the binding "should have been provided to you; run `/setup-ml-systems` if not". Every other skill has a soft dependency: it asks for the operation "when one is bound" and carries on without it
+- `setup-ml-systems` and `ml-adr` write a record into the user's project instead of judging a gate. They carry no JSON artifact, level section or evidence step
 - Never auto-apply high-risk changes (hyperparameter edits, checkpoint rollbacks, job cancellations) — surface them as `needs-approval` actions and wait
 
 ## References

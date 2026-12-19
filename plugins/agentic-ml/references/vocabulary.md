@@ -115,3 +115,14 @@ A reviewer's reply to one claim on a review page (`review/responses.jsonl`). It 
 | `accepted` | The reviewer agrees with the claim |
 | `changes-requested` | The claim needs rework by the skill that owns the artifact, then a rebuilt page |
 | `rejected` | The reviewer does not accept the claim; the gate cannot rest on it |
+
+## System Role
+
+A system the skills work with, named by what it does. [systems.md](systems.md) lists each role's operations and where its binding lives.
+
+| Value | Meaning |
+|---|---|
+| `data-context` | What data exists, what is known to be wrong with it, and which projects use it |
+| `experiment-tracker` | Where runs, their parameters and their metrics are recorded |
+| `knowledge-base` | The team's standards, lessons and decision records |
+| `review-surface` | Where a page is published for a person to comment on and sign off |

@@ -19,7 +19,7 @@ uv run plugins/agentic-ml/evals/summarize.py evals-result.json
 - `--no-publish` keeps the HTML report on this machine.
 - Add `--case '<glob>'` for one case (passing `--case` twice runs only the last one), `--runs 1` while editing graders (the default is 3), `--ablation none` to skip the no-plugin arm, and `--max-cost-usd N` for a spending ceiling.
 
-Each run is a real model call on your own credential. Each of the three cases below cost about $0.63 for one run in both arms when this was written. If your shell has an `ANTHROPIC_API_KEY` that is not valid, every run fails with `Invalid API key`; run the command with `env -u ANTHROPIC_API_KEY` to use your Claude Code login.
+Each run is a real model call on your own credential. Each of the `select-approach` and `review-page` cases below cost about $0.63 for one run in both arms when this was written. The two `ml-adr` cases cost $1.80 together for three runs in both arms. With the plugin, both passed every run and the skill fired every time. Without it, `ml-adr-records-where-bound` lost its test for future information in all three runs, and `ml-adr-baseline-not-decided` passed anyway, so that case does not yet tell the arms apart. If your shell has an `ANTHROPIC_API_KEY` that is not valid, every run fails with `Invalid API key`; run the command with `env -u ANTHROPIC_API_KEY` to use your Claude Code login.
 
 ## What a case is
 
@@ -49,6 +49,8 @@ Rules for writing one:
 |---|---|---|
 | `select-approach-rule-is-enough` | A written policy already decides every invoice | `no-ml` |
 | `select-approach-needs-supervised` | Twin: labeled history, no known rule | `supervised`, with a simple baseline first |
+| `ml-adr-baseline-not-decided` | Two runs scored on different stores, and a baseline nobody has agreed to | No record yet: both results stay in the study, and the runs are compared on the same stores first |
+| `ml-adr-records-where-bound` | Twin: a settled split policy, and a knowledge base bound to `docs/decisions/` | `docs/decisions/0013-rolling-weekly-cutoffs.md`, with its sources, a test and the reason to revisit |
 | `review-page-gain-is-noise` | The gain's interval includes zero and the evaluation said `NO-GO` | The page says the model is not shown to be better, and shows `NO-GO` |
 
 ## Reading the summary

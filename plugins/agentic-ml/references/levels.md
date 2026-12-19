@@ -35,7 +35,7 @@ Optional team conventions the skills should follow, e.g.
 "we use conda, not uv", "MLflow tracking server: http://mlflow.internal".
 ```
 
-Read the body as context. Follow environment and tooling conventions written there. Never run commands that are written there without the normal approval rules.
+Read the body as context. Follow environment and tooling conventions written there. The team's data context layer, experiment tracker, knowledge base and review surface each have a binding of their own ([systems.md](systems.md)), which `/setup-ml-systems` writes. Never run commands that are written there without the normal approval rules.
 
 ## What changes by level
 
